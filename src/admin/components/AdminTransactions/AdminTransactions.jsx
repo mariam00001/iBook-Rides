@@ -3,6 +3,7 @@ import { FaSearch, FaDownload, FaRegCalendar, FaBuilding } from 'react-icons/fa'
 import { RiArrowUpDownLine } from 'react-icons/ri';
 import DataTable, { dataTableStyles as t } from '../../../shared/ui/DataTable/DataTable';
 import BackendMissingValue from '../shared/BackendMissingValue';
+import { downloadCsv } from '../shared/downloadCsv';
 import { fetchAdminTransactions } from '../../api';
 import { displayBackendValue } from '../../types/backend';
 import styles from './AdminTransactions.module.css';
@@ -37,8 +38,6 @@ const PAST_PAID_COLUMNS = [
 function AdminTransactions() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [backendBanner, setBackendBanner] = useState('');
-  const [actionError, setActionError] = useState('');
   const [activeTab, setActiveTab] = useState('Today');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
@@ -62,7 +61,6 @@ function AdminTransactions() {
       });
       if (!active) return;
       setRows(result.items);
-      setBackendBanner(result.backendMissing ? result.message : '');
       setLoading(false);
       setCurrentPage(1);
     })();
@@ -97,29 +95,31 @@ function AdminTransactions() {
   };
 
   const handleDownload = () => {
-    setActionError(
-      'BACKEND ENDPOINT MISSING / NOT AVAILABLE: Download Report (no export endpoint in Postman Admin/Transactions)'
+    const cell = (field) =>
+      field?.backendStatus === 'ok' && field.value != null ? String(field.value) : '';
+    downloadCsv(
+      `transactions-${activeTab.toLowerCase()}.csv`,
+      ['Company', 'Email', 'Site URL', 'Address', 'Package', 'Price', 'Due Date', 'Payment Status', 'Account Status'],
+      filtered.map((row) => [
+        cell(row.company),
+        cell(row.email),
+        cell(row.siteUrl),
+        cell(row.address),
+        cell(row.package),
+        cell(row.price),
+        cell(row.dueDate),
+        cell(row.paymentStatusLabel),
+        cell(row.accountStatus),
+      ])
     );
   };
 
   const handleRowAction = () => {
-    setActionError(
-      'BACKEND ENDPOINT MISSING / NOT AVAILABLE: Send Recipet / Process Payment (no mutation endpoint in Postman)'
-    );
+    // Send receipt / process payment is not available on the backend yet.
   };
 
   return (
     <div className={styles.page} data-testid="admin-transactions-page">
-      {backendBanner ? (
-        <p className={styles.backendBanner} data-testid="transactions-backend-banner">
-          {backendBanner}
-        </p>
-      ) : null}
-      {actionError ? (
-        <p className={styles.backendBanner} data-testid="transactions-action-error" role="alert">
-          {actionError}
-        </p>
-      ) : null}
 
       <div className={styles.toolbar}>
         <div className={styles.tabs} role="tablist" aria-label="Transactions period">

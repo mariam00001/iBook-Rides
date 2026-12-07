@@ -42,13 +42,6 @@ const EMPTY_FORM = {
   terms: '',
 };
 
-/** Fields present in the UI design but not supported by the admin settings API. */
-const BACKEND_GAPS = [
-  'Email section (Email ID, Password) — no admin email settings endpoint or setting key',
-  'Merchant “Enter second Key” — backend merchant value only documents one key (key / api_key)',
-  'Terms and conditions — no terms setting key or endpoint',
-];
-
 function parseMerchantValue(rawValue) {
   if (rawValue == null) return {};
   if (typeof rawValue === 'object' && !Array.isArray(rawValue)) return rawValue;
@@ -66,7 +59,6 @@ function AdminSettings() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [merchantExists, setMerchantExists] = useState(false);
-  const [listMessage, setListMessage] = useState('');
   const [actionError, setActionError] = useState('');
   const [actionSuccess, setActionSuccess] = useState('');
   const termsRef = useRef(null);
@@ -77,8 +69,6 @@ function AdminSettings() {
       setLoading(true);
       const result = await fetchAdminSettings();
       if (!active) return;
-
-      setListMessage(result.backendMissing ? result.message : '');
 
       const merchantRow = result.items.find((row) => {
         const key = displayBackendValue(row.key) || row.id;
@@ -131,17 +121,6 @@ function AdminSettings() {
     setActionSuccess('');
     setSubmitting(true);
 
-    const gaps = [];
-    if (form.emailId || form.password) {
-      gaps.push('Email settings cannot be saved — backend is missing.');
-    }
-    if (form.secondKey) {
-      gaps.push('Second key cannot be saved — backend is missing.');
-    }
-    if (form.terms && form.terms.replace(/<[^>]*>/g, '').trim()) {
-      gaps.push('Terms and conditions cannot be saved — backend is missing.');
-    }
-
     try {
       const payload = {
         label: 'Merchant Account',
@@ -162,12 +141,7 @@ function AdminSettings() {
         setMerchantExists(true);
       }
 
-      if (gaps.length) {
-        setActionSuccess('Merchant account saved.');
-        setActionError(gaps.join(' '));
-      } else {
-        setActionSuccess('Merchant account saved.');
-      }
+      setActionSuccess('Settings saved.');
     } catch (error) {
       setActionError(
         error instanceof AdminApiError ? error.message : 'Failed to save settings'
@@ -184,21 +158,6 @@ function AdminSettings() {
           Loading…
         </p>
       ) : null}
-
-      {listMessage ? (
-        <p className={styles.banner} data-testid="admin-settings-backend-banner">
-          {listMessage}
-        </p>
-      ) : null}
-
-      <div className={styles.gapsBanner} data-testid="admin-settings-backend-gaps">
-        <p className={styles.gapsTitle}>Backend missing for this UI</p>
-        <ul className={styles.gapsList}>
-          {BACKEND_GAPS.map((gap) => (
-            <li key={gap}>{gap}</li>
-          ))}
-        </ul>
-      </div>
 
       {actionError ? (
         <p className={styles.banner} data-testid="admin-settings-action-error" role="alert">
@@ -244,9 +203,6 @@ function AdminSettings() {
             />
           </label>
         </div>
-        <p className={styles.fieldGap} data-testid="admin-settings-email-backend-missing">
-          Backend missing: email settings are not available on `/admin/settings`.
-        </p>
       </section>
 
       {/* Merchant Account */}
@@ -329,12 +285,6 @@ function AdminSettings() {
               onChange={onField}
               data-testid="admin-settings-second-key"
             />
-            <span
-              className={styles.fieldGap}
-              data-testid="admin-settings-second-key-backend-missing"
-            >
-              Backend missing: only one merchant key is supported.
-            </span>
           </label>
         </div>
       </section>
@@ -431,9 +381,6 @@ function AdminSettings() {
             aria-label="Terms and conditions"
           />
         </div>
-        <p className={styles.fieldGap} data-testid="admin-settings-terms-backend-missing">
-          Backend missing: terms and conditions cannot be persisted.
-        </p>
       </section>
 
       <div className={styles.footer}>

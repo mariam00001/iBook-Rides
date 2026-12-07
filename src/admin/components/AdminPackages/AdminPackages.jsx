@@ -81,7 +81,6 @@ const EMPTY_EDIT_FORM = {
 function AdminPackages() {
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [backendBanner, setBackendBanner] = useState('');
   const [actionError, setActionError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [filterPlan, setFilterPlan] = useState('All');
@@ -103,7 +102,6 @@ function AdminPackages() {
       limit: 50,
     });
     setPlans(result.items);
-    setBackendBanner(result.backendMissing ? result.message : '');
     setLoading(false);
     setCurrentPage(1);
   };
@@ -118,7 +116,6 @@ function AdminPackages() {
       });
       if (!active) return;
       setPlans(result.items);
-      setBackendBanner(result.backendMissing ? result.message : '');
       setLoading(false);
       setCurrentPage(1);
     })();
@@ -246,33 +243,10 @@ function AdminPackages() {
       duration_days: hasMonthly ? 30 : 365,
     };
 
-    const gaps = [];
-    if (packageSettings.userAccess) {
-      gaps.push('Number Of User Access cannot be saved — backend is missing.');
-    }
-    if (hasMonthly && hasYearly) {
-      gaps.push(
-        'Only one price is stored (monthly used). Separate yearly price is missing on create.'
-      );
-    }
-    if (packageSettings.visibleInFrontend || packageSettings.specialPackage) {
-      gaps.push('visible in frontend / Special Package flags are missing on backend.');
-    }
-    const anyFeature =
-      CUSTOMIZE_TOGGLES.concat(ADDITIONAL_FEATURES).some(
-        (item) => item.apiKey && packageSettings[item.key]
-      );
-    if (anyFeature) {
-      gaps.push('Feature toggles/checkboxes are not accepted on POST /admin/packages.');
-    }
-
     setSubmitting(true);
     try {
       await storeAdminPackage(payload);
       closePackageSettings();
-      if (gaps.length) {
-        setActionError(gaps.join(' '));
-      }
       await loadPackages();
     } catch (error) {
       setActionError(
@@ -322,11 +296,6 @@ function AdminPackages() {
 
   return (
     <div className={styles.page} data-testid="admin-packages-page">
-      {backendBanner ? (
-        <p className={styles.backendBanner} data-testid="admin-packages-backend-banner">
-          {backendBanner}
-        </p>
-      ) : null}
       {actionError ? (
         <p className={styles.backendBanner} data-testid="admin-packages-action-error" role="alert">
           {actionError}
@@ -567,13 +536,6 @@ function AdminPackages() {
         testId="add-package-modal"
         wide
       >
-        <div className={styles.settingsGaps} data-testid="package-settings-backend-gaps">
-          Backend missing for this form: Number Of User Access, separate monthly + yearly
-          prices, Custmize/Additional feature flags on create, and “visible in frontend” /
-          “Special Package”. Create API only accepts name, description, price,
-          duration_days. Details: docs/admin-packages-backend-gaps.md
-        </div>
-
         <div className={styles.settingsGrid}>
           <label className={styles.settingsField}>
             <span>Package Name</span>

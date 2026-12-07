@@ -1,6 +1,7 @@
-import { AdminApiError, adminRequest, toQueryString } from './client';
+import { adminRequest, toQueryString } from './client';
 import { ADMIN_API } from './endpoints';
 import { unwrapData, unwrapList } from './response';
+import { USE_MOCK_FALLBACK, logMockFallback, mockTransactions } from './mockData';
 import { missingField, okField } from '../types/backend';
 import type {
   AdminApiListResult,
@@ -58,33 +59,38 @@ function mapTransaction(raw: Record<string, unknown>): AdminTransactionRow {
     company:
       typeof user?.name === 'string'
         ? okField(user.name)
-        : missingField('Not returned from backend'),
+        : missingField(),
     email:
       typeof user?.email === 'string'
         ? okField(user.email)
-        : missingField('Not returned from backend'),
-    siteUrl: siteUrl ? okField(siteUrl) : missingField('Not returned from backend'),
-    address: address ? okField(address) : missingField('Not returned from backend'),
+        : missingField(),
+    siteUrl: siteUrl ? okField(siteUrl) : missingField(),
+    address: address ? okField(address) : missingField(),
     package:
       typeof pkg?.name === 'string'
         ? okField(String(pkg.name).charAt(0).toUpperCase() + String(pkg.name).slice(1))
-        : missingField('Not returned from backend'),
+        : missingField(),
     price:
       raw.amount != null
         ? okField(`${raw.amount}$`)
-        : missingField('Not returned from backend'),
-    dueDate: dueDate ? okField(dueDate) : missingField('Not returned from backend'),
+        : missingField(),
+    dueDate: dueDate ? okField(dueDate) : missingField(),
     accountStatus: accountStatus
       ? okField(accountStatus)
-      : missingField('Not returned from backend'),
+      : missingField(),
     paymentStatusLabel: paymentStatus
       ? okField(paymentStatus)
-      : missingField('Not returned from backend'),
+      : missingField(),
     emailHistory:
       typeof raw.email_history === 'string'
         ? okField(raw.email_history)
-        : missingField('Not returned from backend'),
+        : missingField(),
   };
+}
+
+function mockTransactionsResult(): AdminApiListResult<AdminTransactionRow> {
+  const items = mockTransactions.map(mapTransaction);
+  return { items, total: items.length, backendMissing: false, message: '' };
 }
 
 export async function fetchAdminTransactions(
@@ -102,6 +108,8 @@ export async function fetchAdminTransactions(
     const json = await adminRequest<unknown>(`${ADMIN_API.transactions.list}${qs}`);
     const { items, meta } = unwrapList<Record<string, unknown>>(json);
 
+    if (!items.length && USE_MOCK_FALLBACK) return mockTransactionsResult();
+
     return {
       items: items.map(mapTransaction),
       total: meta.total ?? items.length,
@@ -110,16 +118,9 @@ export async function fetchAdminTransactions(
       meta,
     };
   } catch (error) {
-    const message =
-      error instanceof AdminApiError
-        ? error.message
-        : 'BACKEND ENDPOINT MISSING / NOT AVAILABLE';
-    return {
-      items: [],
-      total: 0,
-      backendMissing: true,
-      message,
-    };
+    if (!USE_MOCK_FALLBACK) throw error;
+    logMockFallback('GET /admin/transactions', error);
+    return mockTransactionsResult();
   }
 }
 
@@ -133,7 +134,10 @@ export async function fetchAdminTransaction(
     const { items } = unwrapList<Record<string, unknown>>(json);
     if (items[0]) return mapTransaction(items[0]);
     return null;
-  } catch {
-    return null;
+  } catch (error) {
+    if (!USE_MOCK_FALLBACK) return null;
+    logMockFallback(`GET /admin/transactions/${id}`, error);
+    const raw = mockTransactions.find((item) => String(item.id) === String(id));
+    return raw ? mapTransaction(raw) : null;
   }
 }

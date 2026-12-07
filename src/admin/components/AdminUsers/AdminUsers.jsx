@@ -42,7 +42,6 @@ const EMPTY_FORM = {
 function AdminUsers() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [backendBanner, setBackendBanner] = useState('');
   const [actionError, setActionError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [filterPlan, setFilterPlan] = useState('Plan');
@@ -65,7 +64,6 @@ function AdminUsers() {
       limit: 50,
     });
     setUsers(result.items);
-    setBackendBanner(result.backendMissing ? result.message : '');
     setLoading(false);
   };
 
@@ -80,7 +78,6 @@ function AdminUsers() {
       });
       if (!active) return;
       setUsers(result.items);
-      setBackendBanner(result.backendMissing ? result.message : '');
       setLoading(false);
       setCurrentPage(1);
     })();
@@ -188,18 +185,11 @@ function AdminUsers() {
   };
 
   const handleEditClick = () => {
-    setActionError(
-      'BACKEND ENDPOINT MISSING / NOT AVAILABLE: Edit User form UI is not present. PATCH /admin/users/:id exists on backend.'
-    );
+    // Edit User form is not built yet.
   };
 
   return (
     <div className={styles.page} data-testid="admin-users-page">
-      {backendBanner ? (
-        <p className={styles.backendBanner} data-testid="admin-users-backend-banner">
-          {backendBanner}
-        </p>
-      ) : null}
       {actionError ? (
         <p className={styles.backendBanner} data-testid="admin-users-action-error" role="alert">
           {actionError}

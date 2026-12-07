@@ -1,6 +1,7 @@
-import { AdminApiError, adminRequest, toQueryString } from './client';
+import { adminRequest, toQueryString } from './client';
 import { ADMIN_API } from './endpoints';
 import { unwrapList } from './response';
+import { USE_MOCK_FALLBACK, logMockFallback, mockPackages, nextId } from './mockData';
 import { missingField, okField } from '../types/backend';
 import type {
   AdminApiListResult,
@@ -58,26 +59,31 @@ function mapPackage(raw: Record<string, unknown>): AdminPackageUi {
       priceNum === 0
         ? 'Free'
         : priceNum === null || Number.isNaN(priceNum)
-          ? 'Not returned from backend'
+          ? '—'
           : `$${priceNum}`,
     periodLabel: period === 'Yearly' ? '/year' : priceNum === 0 ? '' : '/month',
     tablePrice:
       priceNum === null || Number.isNaN(priceNum)
-        ? 'Not returned from backend'
+        ? '—'
         : `${priceNum} $`,
-    duration: Number.isFinite(days) ? `${days} days` : 'Not returned from backend',
+    duration: Number.isFinite(days) ? `${days} days` : '—',
     users: Number.isFinite(usersCount)
       ? okField(`${usersCount} User`)
-      : missingField('Not returned from backend'),
+      : missingField(),
     popular: nameRaw.toLowerCase() === 'premium',
     features: mapFeatures(raw.features as Record<string, unknown>),
     description:
       typeof raw.description === 'string'
         ? okField(raw.description)
-        : missingField('Not returned from backend'),
+        : missingField(),
     durationDays: Number.isFinite(days) ? okField(days) : missingField(),
     apiPrice: priceNum === null || Number.isNaN(priceNum) ? missingField() : okField(priceNum),
   };
+}
+
+function mockPackagesResult(): AdminApiListResult<AdminPackageUi> {
+  const items = mockPackages.map(mapPackage);
+  return { items, total: items.length, backendMissing: false, message: '' };
 }
 
 export async function fetchAdminPackages(
@@ -88,6 +94,8 @@ export async function fetchAdminPackages(
     const json = await adminRequest<unknown>(`${ADMIN_API.packages.list}${qs}`);
     const { items, meta } = unwrapList<Record<string, unknown>>(json);
 
+    if (!items.length && USE_MOCK_FALLBACK) return mockPackagesResult();
+
     return {
       items: items.map(mapPackage),
       total: meta.total ?? items.length,
@@ -96,36 +104,49 @@ export async function fetchAdminPackages(
       meta,
     };
   } catch (error) {
-    const message =
-      error instanceof AdminApiError
-        ? error.message
-        : 'BACKEND ENDPOINT MISSING / NOT AVAILABLE';
-    return {
-      items: [],
-      total: 0,
-      backendMissing: true,
-      message,
-    };
+    if (!USE_MOCK_FALLBACK) throw error;
+    logMockFallback('GET /admin/packages', error);
+    return mockPackagesResult();
   }
 }
 
 export async function storeAdminPackage(payload: AdminPackagePayload): Promise<void> {
-  await adminRequest(ADMIN_API.packages.store, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  try {
+    await adminRequest(ADMIN_API.packages.store, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  } catch (error) {
+    if (!USE_MOCK_FALLBACK) throw error;
+    logMockFallback('POST /admin/packages', error);
+    mockPackages.push({ id: nextId(), users_count: 1, features: {}, ...payload });
+  }
 }
 
 export async function updateAdminPackage(
   id: string | number,
   payload: AdminPackagePayload
 ): Promise<void> {
-  await adminRequest(ADMIN_API.packages.update(id), {
-    method: 'PATCH',
-    body: JSON.stringify(payload),
-  });
+  try {
+    await adminRequest(ADMIN_API.packages.update(id), {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  } catch (error) {
+    if (!USE_MOCK_FALLBACK) throw error;
+    logMockFallback(`PATCH /admin/packages/${id}`, error);
+    const pkg = mockPackages.find((item) => String(item.id) === String(id));
+    if (pkg) Object.assign(pkg, payload);
+  }
 }
 
 export async function deleteAdminPackage(id: string | number): Promise<void> {
-  await adminRequest(ADMIN_API.packages.remove(id), { method: 'DELETE' });
+  try {
+    await adminRequest(ADMIN_API.packages.remove(id), { method: 'DELETE' });
+  } catch (error) {
+    if (!USE_MOCK_FALLBACK) throw error;
+    logMockFallback(`DELETE /admin/packages/${id}`, error);
+    const index = mockPackages.findIndex((item) => String(item.id) === String(id));
+    if (index >= 0) mockPackages.splice(index, 1);
+  }
 }

@@ -21,6 +21,7 @@ import AdminPackages from '../AdminPackages/AdminPackages';
 import AdminTransactions from '../AdminTransactions/AdminTransactions';
 import AdminSettings from '../AdminSettings/AdminSettings';
 import { fetchAdminDashboard } from '../../api';
+import { downloadCsv } from '../shared/downloadCsv';
 import profile from '../../../assets/Elipse 5.svg';
 import word from '../../../assets/icons set.svg';
 import night from '../../../assets/icons set (1).svg';
@@ -110,22 +111,19 @@ function AdminOverviewPage() {
   const navigate = useNavigate();
   const [period, setPeriod] = useState('1M');
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const [dashboard, setDashboard] = useState(null);
 
   useEffect(() => {
     let active = true;
     (async () => {
       setLoading(true);
-      setError('');
       try {
         const data = await fetchAdminDashboard(period);
         if (!active) return;
         setDashboard(data);
-      } catch (err) {
+      } catch {
         if (!active) return;
         setDashboard(null);
-        setError(err?.message || 'BACKEND ENDPOINT MISSING / NOT AVAILABLE');
       } finally {
         if (active) setLoading(false);
       }
@@ -278,12 +276,6 @@ function AdminOverviewPage() {
 
   return (
     <div data-testid="admin-overview">
-      {error ? (
-        <p className="admin-api-banner" data-testid="admin-overview-error">
-          {error}
-        </p>
-      ) : null}
-
       <div className="admin-quick-actions-panel summary-card" data-testid="admin-quick-actions">
         <h2 className="admin-quick-actions-title">Quick Actions</h2>
         <div className="admin-quick-actions-grid">
@@ -324,8 +316,10 @@ function AdminOverviewPage() {
             className="admin-quick-card light"
             data-testid="quick-export"
             onClick={() =>
-              setError(
-                'BACKEND ENDPOINT MISSING / NOT AVAILABLE: Export Report (no admin export endpoint in Postman/API)'
+              downloadCsv(
+                `admin-report-${period}.csv`,
+                ['Metric', 'Value'],
+                stats.map((stat) => [stat.label, getStatText(stats, stat.key, '')])
               )
             }
           >

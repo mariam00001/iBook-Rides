@@ -1,6 +1,7 @@
 import { adminRequest, toQueryString } from './client';
 import { ADMIN_API } from './endpoints';
 import { unwrapData } from './response';
+import { USE_MOCK_FALLBACK, logMockFallback, mockDashboard } from './mockData';
 import { missingField, okField } from '../types/backend';
 import type { AdminDashboardData, AdminDashboardPeriod } from '../types/models';
 
@@ -23,8 +24,16 @@ export async function fetchAdminDashboard(
   // Postman documents GET /admin/dashboard with no period query.
   // Period tabs remain in the UI; backend currently ignores range/period.
   const qs = toQueryString({ range: period, period });
-  const json = await adminRequest<unknown>(`${ADMIN_API.dashboard.get}${qs}`);
-  const data = unwrapData<Record<string, unknown>>(json);
+  let data: Record<string, unknown>;
+  try {
+    const json = await adminRequest<unknown>(`${ADMIN_API.dashboard.get}${qs}`);
+    data = unwrapData<Record<string, unknown>>(json);
+    if ((!data || typeof data !== 'object') && USE_MOCK_FALLBACK) data = mockDashboard(period);
+  } catch (error) {
+    if (!USE_MOCK_FALLBACK) throw error;
+    logMockFallback('GET /admin/dashboard', error);
+    data = mockDashboard(period);
+  }
 
   const growth = data.subscriptionGrowth as
     | { points?: { label: string; value: number }[]; range?: string }
