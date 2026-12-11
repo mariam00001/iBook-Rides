@@ -111,7 +111,7 @@ This document compares the **existing React Admin UI** requirements with the liv
 | Account status filter (Active/Inactive) | Transactions status select | client-side on nested `user.status` | — | AVAILABLE (frontend-side) |
 | Transactions pagination | Transactions pagination UI | `meta` + frontend slice | GET | AVAILABLE |
 | Download Report | Transactions download button | none verified | — | MISSING |
-| Send Status | Transactions row action | none verified | — | MISSING |
+| Send Receipt | Transactions row action | none verified | — | MISSING |
 | Process Payment | Transactions row action | none verified | — | MISSING |
 | Transaction details | (no dedicated Admin detail page) | `/admin/transactions/:id` | GET | AVAILABLE (endpoint exists; unused by UI) |
 | Settings list + search | `AdminSettings.jsx` | `/admin/settings?search=` | GET | AVAILABLE |
@@ -255,9 +255,9 @@ User resource **does** store `site_url`, `city`, `state`, `country`, `zip_code`,
 
 ### Missing Backend Feature
 
-**Admin Feature:** Send Status
+**Admin Feature:** Send Receipt
 
-**UI Location:** `AdminTransactions.jsx` row action for Today tab (`Send Status`)
+**UI Location:** `AdminTransactions.jsx` row action for Today tab (`Send Receipt`)
 
 **What the UI requires:** Trigger receipt email/action for a transaction.
 
@@ -338,7 +338,7 @@ Live packages are only: `trial`, `basic`, `premium`, `enterprise`.
 | `/admin/users` invalid/incomplete create body | POST | **422** | Validation failure | Reject bad payload | Add Subscriber | MEDIUM (expected validation; blocks UI-shaped body) |
 | `/admin/export` | GET | **404** | Resource not found | Export endpoint if UI feature is required | Overview Export Report | HIGH |
 | `/admin/reports/export` | POST | **404** | Resource not found | Export endpoint | Overview Export Report | HIGH |
-| `/admin/transactions/:id/receipt` | POST | **404** | Resource not found | Receipt action endpoint | Send Status | HIGH |
+| `/admin/transactions/:id/receipt` | POST | **404** | Resource not found | Receipt action endpoint | Send Receipt | HIGH |
 | `/admin/transactions` | POST | **500** | Server error | 404/405 if unsupported, or success if supported | Process Payment / create | CRITICAL |
 | `/admin/transactions/:id` | PATCH | **500** | Server error | 404/405 if unsupported, or success if supported | Process Payment / update | CRITICAL |
 | `/admin/transactions/:id` | DELETE | **500** | Server error | 404/405 if unsupported | Transaction delete | HIGH |
@@ -496,7 +496,7 @@ No Admin UI auth redesign was performed as part of this audit.
 | Create user payload too narrow vs Add Subscriber form | Users Add Subscriber modal | CRITICAL | PARTIALLY AVAILABLE |
 | `Trial` filter sends non-matching package slug | Users plan filter | HIGH | INCONSISTENT |
 | No `plus` package | Users/Packages Plus filter | MEDIUM | MISSING |
-| No send-receipt endpoint | Transactions Send Status | HIGH | MISSING |
+| No send-receipt endpoint | Transactions Send Receipt | HIGH | MISSING |
 | No process-payment / transaction mutation API | Transactions Process Payment | CRITICAL | MISSING / BROKEN (500) |
 | Transaction POST/PATCH/DELETE return 500 | Transactions mutations | CRITICAL | BROKEN |
 | Merchant setting value key names differ Postman vs live | Settings merchant form | HIGH | INCONSISTENT |
