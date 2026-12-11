@@ -38,7 +38,7 @@ function mapFeatures(features: Record<string, unknown> | null | undefined): Admi
 
 function capitalizeName(name: string): string {
   if (!name) return name;
-  if (name.toLowerCase() === 'trial') return 'Trail';
+  if (name.toLowerCase() === 'trial') return 'Trial';
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
 

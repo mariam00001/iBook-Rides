@@ -91,7 +91,7 @@ This document compares the **existing React Admin UI** requirements with the liv
 | Quick Action: Export Report | Overview | none verified | — | MISSING |
 | Users list | `AdminUsers.jsx` | `/admin/users` | GET | AVAILABLE |
 | Users search | Users search input | `/admin/users?search=` | GET | AVAILABLE |
-| Users filter by plan | Users “Filter by” | `/admin/users?package=` | GET | PARTIALLY AVAILABLE (see Trail/Plus mismatch) |
+| Users filter by plan | Users “Filter by” | `/admin/users?package=` | GET | PARTIALLY AVAILABLE (see Trial/Plus mismatch) |
 | Users pagination metadata | Users table pagination UI | `/admin/users` → `meta` | GET | AVAILABLE (frontend currently paginates a fetched page locally) |
 | Add Subscriber | Users modal | `/admin/users` | POST | PARTIALLY AVAILABLE (narrow payload vs rich UI form) |
 | Edit user | Users edit button | `/admin/users/:id` | PATCH | AVAILABLE (endpoint exists; **UI has no edit form**) |
@@ -111,7 +111,7 @@ This document compares the **existing React Admin UI** requirements with the liv
 | Account status filter (Active/Inactive) | Transactions status select | client-side on nested `user.status` | — | AVAILABLE (frontend-side) |
 | Transactions pagination | Transactions pagination UI | `meta` + frontend slice | GET | AVAILABLE |
 | Download Report | Transactions download button | none verified | — | MISSING |
-| Send Recipet | Transactions row action | none verified | — | MISSING |
+| Send Status | Transactions row action | none verified | — | MISSING |
 | Process Payment | Transactions row action | none verified | — | MISSING |
 | Transaction details | (no dedicated Admin detail page) | `/admin/transactions/:id` | GET | AVAILABLE (endpoint exists; unused by UI) |
 | Settings list + search | `AdminSettings.jsx` | `/admin/settings?search=` | GET | AVAILABLE |
@@ -255,9 +255,9 @@ User resource **does** store `site_url`, `city`, `state`, `country`, `zip_code`,
 
 ### Missing Backend Feature
 
-**Admin Feature:** Send Recipet
+**Admin Feature:** Send Status
 
-**UI Location:** `AdminTransactions.jsx` row action for Today tab (`Send Recipet`)
+**UI Location:** `AdminTransactions.jsx` row action for Today tab (`Send Status`)
 
 **What the UI requires:** Trigger receipt email/action for a transaction.
 
@@ -338,7 +338,7 @@ Live packages are only: `trial`, `basic`, `premium`, `enterprise`.
 | `/admin/users` invalid/incomplete create body | POST | **422** | Validation failure | Reject bad payload | Add Subscriber | MEDIUM (expected validation; blocks UI-shaped body) |
 | `/admin/export` | GET | **404** | Resource not found | Export endpoint if UI feature is required | Overview Export Report | HIGH |
 | `/admin/reports/export` | POST | **404** | Resource not found | Export endpoint | Overview Export Report | HIGH |
-| `/admin/transactions/:id/receipt` | POST | **404** | Resource not found | Receipt action endpoint | Send Recipet | HIGH |
+| `/admin/transactions/:id/receipt` | POST | **404** | Resource not found | Receipt action endpoint | Send Status | HIGH |
 | `/admin/transactions` | POST | **500** | Server error | 404/405 if unsupported, or success if supported | Process Payment / create | CRITICAL |
 | `/admin/transactions/:id` | PATCH | **500** | Server error | 404/405 if unsupported, or success if supported | Process Payment / update | CRITICAL |
 | `/admin/transactions/:id` | DELETE | **500** | Server error | 404/405 if unsupported | Transaction delete | HIGH |
@@ -361,7 +361,7 @@ No CORS failure was observed during live probing from this environment (Admin en
 | Status | `status` (`active`, …) | lowercase string; UI displays capitalized | `AdminUsers.jsx` | LOW |
 | last payment | *(none)* | — | `AdminUsers.jsx` | HIGH |
 | Create: companyName, siteUrl, city, state, phoneNumber, country, zipCode, notes, upload | Create body: `name`, `email`, `password`, `password_confirmation`, `role`, `plan_id` | request payload mismatch | Add Subscriber modal | CRITICAL |
-| Filter label `Trail` | package name `trial` | enum/alias mismatch (`package=trail` → empty; `package=trial` works) | Users filter | HIGH |
+| Filter label `Trial` | package name `trial` | enum/alias mismatch (`package=trail` → empty; `package=trial` works) | Users filter | HIGH |
 | Filter option `Plus` | no `plus` package | missing enum value | Users filter | MEDIUM |
 
 Plain-language Users gaps: `docs/admin-users-backend-gaps.md`
@@ -371,7 +371,7 @@ Plain-language Users gaps: `docs/admin-users-backend-gaps.md`
 
 | UI expected | Backend actual | Notes | Severity |
 | --- | --- | --- | --- |
-| Plan Name display “Trail” | `name: "trial"` | UI renames for display; filter must use `trial` | MEDIUM |
+| Plan Name display “Trial” | `name: "trial"` | UI renames for display; filter must use `trial` | MEDIUM |
 | Price | `price` as string `"9.99"` | numeric string | LOW |
 | Duration | `duration_days` | number | LOW |
 | Users count | `users_count` | number — OK | — |
@@ -430,7 +430,7 @@ Timestamps mix formats (`"2026-09-13 05:58:12"` vs ISO `"2026-09-13T05:58:12.000
 | Admin page | UI control | Backend support | Classification |
 | --- | --- | --- | --- |
 | Users | Search input | `GET /admin/users?search=` verified | Backend supported |
-| Users | Filter by Plan | `GET /admin/users?package=` verified | Backend supported, but **Trail/Plus values inconsistent/missing** |
+| Users | Filter by Plan | `GET /admin/users?package=` verified | Backend supported, but **Trial/Plus values inconsistent/missing** |
 | Users | role filter | Postman documents `role`; UI does not expose role filter | Available unused |
 | Packages | Search | `GET /admin/packages?search=` verified | Backend supported |
 | Packages | Filter by plan name | No dedicated filter param beyond search; frontend filters list | Frontend-side filtering can be used |
@@ -476,7 +476,7 @@ No Admin UI auth redesign was performed as part of this audit.
 ## 11. Backend Inconsistencies
 
 1. **Dashboard period parameters ignored** while still returning HTTP 200 (silent no-op).
-2. **Package naming:** backend `trial` vs UI label/filter `Trail`; UI `Plus` has no backend package.
+2. **Package naming:** backend `trial` vs UI label/filter `Trial`; UI `Plus` has no backend package.
 3. **Settings merchant value shape:** live GET uses `provider` + `api_key`; Postman store/update sample uses `payment_gate` + `key`.
 4. **Timestamp formats** differ between top-level and nested relation objects.
 5. **Transactions mutations:** Postman documents read-only list/detail, but live POST/PATCH/DELETE return **500** instead of a clean 404/405.
@@ -494,9 +494,9 @@ No Admin UI auth redesign was performed as part of this audit.
 | Dashboard period query ignored | Overview growth period tabs | HIGH | BROKEN / PARTIALLY AVAILABLE |
 | No `last_payment` on users | Users table last payment column | HIGH | MISSING |
 | Create user payload too narrow vs Add Subscriber form | Users Add Subscriber modal | CRITICAL | PARTIALLY AVAILABLE |
-| `Trail` filter sends non-matching package slug | Users plan filter | HIGH | INCONSISTENT |
+| `Trial` filter sends non-matching package slug | Users plan filter | HIGH | INCONSISTENT |
 | No `plus` package | Users/Packages Plus filter | MEDIUM | MISSING |
-| No send-receipt endpoint | Transactions Send Recipet | HIGH | MISSING |
+| No send-receipt endpoint | Transactions Send Status | HIGH | MISSING |
 | No process-payment / transaction mutation API | Transactions Process Payment | CRITICAL | MISSING / BROKEN (500) |
 | Transaction POST/PATCH/DELETE return 500 | Transactions mutations | CRITICAL | BROKEN |
 | Merchant setting value key names differ Postman vs live | Settings merchant form | HIGH | INCONSISTENT |

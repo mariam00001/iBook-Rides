@@ -228,7 +228,7 @@ function AdminUsers() {
             <option value="Plan">Plan</option>
             <option value="Premium">Premium</option>
             <option value="Basic">Basic</option>
-            <option value="Trail">Trail</option>
+            <option value="Trial">Trial</option>
             <option value="Plus">Plus</option>
           </select>
         </div>
@@ -381,7 +381,7 @@ function AdminUsers() {
       <FormModal
         open={showModal}
         title="Add Subscriber"
-        submitLabel={submitting ? 'Saving…' : '+ Add Category'}
+        submitLabel={submitting ? 'Saving…' : '+ Add Subscriber'}
         onClose={closeModal}
         onSubmit={handleSubmit}
         testId="add-subscriber-modal"

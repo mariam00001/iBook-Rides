@@ -18,9 +18,9 @@ There is no transactions export endpoint in Postman. Paths that were tried for e
 
 ---
 
-## 2. Send Recipet cannot run
+## 2. Send Status cannot run
 
-On the **Today** tab, each row shows a **Send Recipet** action (send a receipt for that transaction).
+On the **Today** tab, each row shows a **Send Status** action (send a receipt for that transaction).
 
 There is no receipt endpoint in Postman. A live check of something like `POST /admin/transactions/:id/receipt` returned **404**. Staff can click the button; the receipt is never sent through the API.
 

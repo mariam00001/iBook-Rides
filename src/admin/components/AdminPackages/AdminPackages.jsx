@@ -332,7 +332,7 @@ function AdminPackages() {
             onChange={(event) => setFilterPlan(event.target.value)}
           >
             <option value="All">All</option>
-            <option value="Trail">Trail</option>
+            <option value="Trial">Trial</option>
             <option value="Basic">Basic</option>
             <option value="Premium">Premium</option>
             <option value="Plus">Plus</option>

@@ -267,7 +267,7 @@ function AdminTransactions() {
                   data-testid={`transactions-action-${row.id}`}
                   onClick={handleRowAction}
                 >
-                  {isPastOrPaid ? 'Process Payment' : 'Send Recipet'}
+                  {isPastOrPaid ? 'Process Payment' : 'Send Status'}
                 </button>
               </td>
               <td>

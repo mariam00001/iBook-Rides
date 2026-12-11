@@ -202,6 +202,6 @@ export async function fetchAdminDashboard(
 function capitalizePlan(name: string): string {
   if (!name) return name;
   const lower = name.toLowerCase();
-  if (lower === 'trial') return 'Trail';
+  if (lower === 'trial') return 'Trial';
   return `${name.charAt(0).toUpperCase()}${name.slice(1)} Plan`;
 }

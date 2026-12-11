@@ -1,7 +1,7 @@
 ﻿import { useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import logo from '../../../assets/logo (5) 1.svg';
-import { DEMO_ACCOUNTS, getAuth, loginWithApi } from '../../../auth/authStorage';
+import { getAuth, loginWithApi } from '../../../auth/authStorage';
 import './Login.css';
 
 function Login() {
@@ -94,14 +94,6 @@ function Login() {
             {submitting ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
-
-        <div className="login-hint">
-          <strong>Demo accounts</strong>
-          <br />
-          User: {DEMO_ACCOUNTS.user.email} / {DEMO_ACCOUNTS.user.password}
-          <br />
-          Admin: {DEMO_ACCOUNTS.admin.email} / {DEMO_ACCOUNTS.admin.password}
-        </div>
       </div>
     </div>
   );

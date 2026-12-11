@@ -37,15 +37,15 @@ Result: admins can fill the form, but most of that information never gets stored
 
 ## 3. Plan filter labels do not match what the backend understands
 
-The Users page filter offers plans such as **Trail** and **Plus**.
+The Users page filter offers plans such as **Trial** and **Plus**.
 
 - Filtering with `package=trail` returns nobody, because the real package name is **`trial`**. The label and the API slug disagree.
 - Filtering with **Plus** returns nobody, because there is **no Plus package** in the live catalog (only trial, basic, premium, enterprise).
 
 So the filter UI looks complete, but two options either never match or never exist on the server.
 
-**Status:** INCONSISTENT (Trail) / MISSING (Plus)  
-**Severity:** HIGH (Trail) · MEDIUM (Plus)
+**Status:** INCONSISTENT (Trial) / MISSING (Plus)  
+**Severity:** HIGH (Trial) · MEDIUM (Plus)
 
 ---
 
